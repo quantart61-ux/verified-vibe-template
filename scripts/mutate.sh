@@ -12,6 +12,11 @@ MUTATIONS=(
   's/q > 1\.0/q >= 1.0/'                                      # flip a boundary comparison
   's/data\.sort()/pass/'                                      # forget to sort
 )
+# Refuse to start on a modified target: after a SIGKILL (no trap runs) the last mutant stays in
+# place, and a rerun would back it up as the "original" and restore the mutant at the end.
+if ! git diff --quiet -- "$TARGET"; then
+  echo "REFUSE: $TARGET differs from git (leftover mutant?). Inspect: git diff -- $TARGET"; exit 2
+fi
 backup="$(mktemp)"
 cp "$TARGET" "$backup"
 trap 'cp "$backup" "$TARGET"; rm -f "$backup"' EXIT
